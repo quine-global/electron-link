@@ -1,0 +1,22 @@
+name: CI
+
+# What upstream's .github/workflows/ci.yml does through Dagger
+# (.dagger/src/index.ts: npm install && npm test), without Dagger, which
+# the forge's runners don't have. This directory existing also keeps
+# Forgejo from running .github/workflows, which it falls back to otherwise.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Our pull mirror of code.forgejo.org/actions/checkout.
+      - uses: https://forge.in.quineglobal.com/quine-global/mirror-actions-checkout@v4
+      - run: node --version && npm --version
+      # The tests don't start Electron, so skip its binary.
+      - run: npm ci --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - run: npm test
