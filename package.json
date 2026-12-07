@@ -24,6 +24,6 @@
     "indent-string": "^5.0.0",
     "recast": "^0.23.11",
     "resolve": "^1.19.0",
-    "source-map": "^0.7.3"
+    "source-map": "^0.8.0"
   }
 }
