@@ -34,6 +34,36 @@ suite('FileRequireTransform', () => {
     )
   })
 
+  test('ES2022 syntax: class static blocks and fields, catch without a binding', () => {
+    // @xterm/addon-unicode11 0.9 ships a static block, addon-webgl 0.19 `catch {}`.
+    const source = dedent`
+      const a = require('a')
+      class C {
+        static x = 1
+        #y = 2
+        static { this.empty = a }
+      }
+      try { a.b() } catch { a.c() }
+    `
+    assert.equal(
+      new FileRequireTransform({source, didFindRequire: (mod) => mod === 'a'}).apply(),
+      dedent`
+        let a;
+
+        function get_a() {
+          return a = a || require('a');
+        }
+
+        class C {
+          static x = 1
+          #y = 2
+          static { this.empty = get_a() }
+        }
+        try { get_a().b() } catch { get_a().c() }
+      `
+    )
+  })
+
   test('conditional requires', () => {
     const source = dedent`
       let a, b;
